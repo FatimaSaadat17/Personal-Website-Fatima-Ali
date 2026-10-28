@@ -85,7 +85,7 @@ export default function AboutSection() {
             <div className="focus-indicator" style={{ background: '#dec9c8' }} />
             <div>
               <strong>Resume</strong>
-              <a href="https://wild-wind-371.linkyhost.com" target="_blank" rel="noreferrer">{'check it out ->'}</a>
+              <a href="https://canva.link/cnz6ekky5i8u8mn" target="_blank" rel="noreferrer">{'check it out ->'}</a>
             </div>
           </div>
 
