@@ -156,6 +156,18 @@ export const portfolioData = {
         paper: "https://www.kaggle.com/datasets/mfarhaannazirkhan/heart-dataset"
       },
       color: "8EA66B"
+    },
+    {
+      id: "full stack-ml-app",
+      title: "Tamagotchi Focus and Planning App",
+      category: "Full Stack App",
+      badge: "Personal Project with ML integration",
+      description: "A full-stack web application that combines a Tamagotchi-style virtual pet with a focus and planning tool. The app uses machine learning to analyze user input and provide personalized recommendations for improving productivity and time management.",
+      tags: ["SprintBoot JS", "React", "PostgreSQL", "Agentic AI", "JavaScript", "Java", "SQL", "REST APIs", "JSON Services"],
+      links: {
+        code: "https://github.com/FatimaSaadat17/Tamagotchi_App"
+      },
+      color: "FA699E"
     }
   ],
 
