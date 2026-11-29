@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
 import Navbar from './components/Navbar';
+import HeroIntro from './components/HeroIntro';
 import HeroTrinkets from './components/HeroTrinkets';
 import ProfileDialog from './components/ProfileDialog';
 import GreetingsSection from './components/Sections/GreetingsSection';
@@ -8,30 +9,24 @@ import MusicTasteAnalyzerSection from './components/Sections/MusicTasteAnalyzerS
 import ProjectsSection from './components/Sections/ProjectsSection';
 import SkillsSection from './components/Sections/SkillsSection';
 import { portfolioData } from './data/portfolioData';
-import { playDiskInsertSound, playHoverTick } from './utils/soundEffects';
+import { playDiskInsertSound, playHoverTick, unlockSiteAudio } from './utils/soundEffects';
 import './App.css';
 
 const { profile } = portfolioData;
-const availability = profile.stats.find(({ label }) => label === 'Status')?.value;
 
 const profileFragments = ['#disk-about', '#contact'];
+const soundPreferenceKey = 'portfolio-site-sounds';
 
-function Hero({ onNavigate, onOpenProfile, profileDialogRef, onCloseProfile }) {
-  const [firstName, ...lastName] = profile.name.split(' ');
+function unlockAudioFromInteraction(event) {
+  if (!event.target.closest?.('.hero-motion-toggle')) unlockSiteAudio(event);
+}
 
+function Hero({ onNavigate, onOpenProfile, profileDialogRef, onCloseProfile, soundEnabled }) {
   return (
     <section className="hero-banner" aria-labelledby="hero-heading">
       <div className="hero">
         <HeroTrinkets onOpenProfile={onOpenProfile}>
-          <div className="hero-copy">
-            <p className="eyebrow hero-eyebrow">{profile.title}</p>
-            <h1 id="hero-heading">Hi, I’m <em>{firstName}</em><br />{lastName.join(' ')}<span className="hero-period">.</span></h1>
-            <p className="hero-intro">{profile.tagline}</p>
-            <div className="hero-actions">
-              <a className="primary-button" href="#disk-projects" onClick={onNavigate}>Explore my work</a>
-            </div>
-            {availability && <p className="availability"><span />{availability}</p>}
-          </div>
+          <HeroIntro profile={profile} onNavigate={onNavigate} soundEnabled={soundEnabled} />
         </HeroTrinkets>
       </div>
 
@@ -49,7 +44,13 @@ function Hero({ onNavigate, onOpenProfile, profileDialogRef, onCloseProfile }) {
 }
 
 export default function App() {
-  const [soundEnabled, setSoundEnabled] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(() => {
+    try {
+      return window.localStorage.getItem(soundPreferenceKey) !== 'off';
+    } catch {
+      return true;
+    }
+  });
   const profileDialog = useRef(null);
   const profileTrigger = useRef(null);
 
@@ -72,9 +73,19 @@ export default function App() {
     return () => window.removeEventListener('hashchange', openBookmarkedProfile);
   }, []);
 
+  function updateSoundPreference(enabled) {
+    if (enabled) unlockSiteAudio();
+    setSoundEnabled(enabled);
+    try {
+      window.localStorage.setItem(soundPreferenceKey, enabled ? 'on' : 'off');
+    } catch {
+      // The preference still applies for this visit.
+    }
+  }
+
   function toggleSound() {
+    updateSoundPreference(!soundEnabled);
     if (!soundEnabled) playDiskInsertSound();
-    setSoundEnabled(!soundEnabled);
   }
 
   const onNavigate = soundEnabled ? playDiskInsertSound : () => {};
@@ -106,11 +117,22 @@ export default function App() {
   }
 
   return (
-    <div id="top" tabIndex={-1}>
+    <div
+      id="top"
+      tabIndex={-1}
+      onClickCapture={soundEnabled ? unlockAudioFromInteraction : undefined}
+      onKeyDownCapture={soundEnabled ? unlockAudioFromInteraction : undefined}
+    >
       <a className="skip-link" href="#main-content">Skip to content</a>
       <Navbar name={profile.name} onNavigate={onNavigate} onOpenProfile={openProfile} onHover={soundEnabled ? playHoverTick : undefined} />
       <main id="main-content" tabIndex={-1}>
-        <Hero onNavigate={onNavigate} onOpenProfile={openProfile} profileDialogRef={profileDialog} onCloseProfile={closeProfile} />
+        <Hero
+          onNavigate={onNavigate}
+          onOpenProfile={openProfile}
+          profileDialogRef={profileDialog}
+          onCloseProfile={closeProfile}
+          soundEnabled={soundEnabled}
+        />
         <ProjectsSection />
         <SkillsSection />
         <GreetingsSection />

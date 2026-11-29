@@ -1,5 +1,5 @@
 import React from 'react';
-import { X } from 'lucide-react';
+import { ChevronDown, X } from 'lucide-react';
 import { portfolioData } from '../data/portfolioData';
 import { trinketShelf } from '../data/trinketShelf';
 import portrait from '../assets/fatima-portrait.webp';
@@ -9,12 +9,67 @@ const { profile } = portfolioData;
 const emailAddresses = profile.socialLinks.email.split('|').map(email => email.trim());
 
 const experience = [
-  'AI Engineer at NectarSearch.ae',
-  'AI & Automation Team member at UBFalcons',
-  'Co-lead at UoBD Computing Club (Present)',
-  'Outreach Officer at ACM UoBD (Present)',
-  'Founding Engineer at Murtabit'
+  {
+    organization: 'NectarSearch.ae',
+    role: 'AI Engineer Intern',
+    period: 'Aug. 2026 – Sep. 2026',
+    details: [
+      'Built agentic AI workflows for HR recruitment and deployed AI applications using Docker.',
+      'Developed skills in Python, AI agent development, and application deployment for real-world business needs.'
+    ]
+  },
+  {
+    organization: 'UBFalcons',
+    role: 'AI & Automation Team member'
+  },
+  {
+    organization: 'UoBD Computing Club',
+    role: 'Vice Chair',
+    period: 'Aug. 2026 – Present',
+    details: [
+      'Co-lead club initiatives that organize socials for computer science students to network with academics, along with competitions and events supervised by professors.'
+    ]
+  },
+  {
+    organization: 'ACM UoBD',
+    role: 'Outreach Officer',
+    period: 'Present',
+    details: [
+      'Connect students with industry opportunities and help strengthen ACM’s engagement with the wider technology community.',
+      'Reach out to companies and invite them to take part in hackathons, workshops, and other events.'
+    ]
+  },
+  {
+    organization: 'Murtabit',
+    role: 'Founding Engineer'
+  }
 ];
+
+function ExperienceEntry({ entry }) {
+  const { organization, role, period, details } = entry;
+  const label = (
+    <span className="experience-label">
+      <strong>{organization}</strong>
+      <span><span>{role}</span>{period && <small>{period}</small>}</span>
+    </span>
+  );
+
+  return (
+    <li className="experience-entry">
+      {details ? (
+        <details>
+          <summary>
+            {label}
+            <ChevronDown size={17} aria-hidden="true" />
+          </summary>
+          <ul className="experience-bubble">
+            {details.map(detail => <li key={detail}>{detail}</li>)}
+          </ul>
+        </details>
+      ) : label}
+    </li>
+  );
+}
 
 export default function ProfileDialog({ dialogRef, onClose }) {
   function dismissFromBackdrop(event) {
@@ -70,8 +125,8 @@ export default function ProfileDialog({ dialogRef, onClose }) {
 
           <section className="experience" aria-labelledby="profile-experience-heading">
             <h3 id="profile-experience-heading">Work experience</h3>
-            <ul>
-              {experience.map(item => <li key={item}>{item}</li>)}
+            <ul className="experience-entries">
+              {experience.map(entry => <ExperienceEntry key={entry.organization} entry={entry} />)}
             </ul>
           </section>
         </div>

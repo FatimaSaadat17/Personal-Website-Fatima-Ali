@@ -211,6 +211,14 @@
   color: var(--blush);
 }
 
+.hero-typed-name {
+  font-kerning: none;
+}
+
+.hero-typing-pending {
+  visibility: hidden;
+}
+
 .hero-intro {
   max-width: 29rem;
   margin: 1.45rem auto 0;
@@ -220,6 +228,10 @@
 
 .hero-actions {
   margin-top: 1.35rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-typing-pending { visibility: visible; }
 }
 
 .availability {
@@ -1005,6 +1017,7 @@ body:has(.profile-dialog[open]) .hero-trinket-art {
 .profile-details {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
   gap: clamp(1rem, 4vw, 2.15rem);
   margin-top: 1.65rem;
 }
@@ -1054,17 +1067,103 @@ body:has(.profile-dialog[open]) .hero-trinket-art {
   border-top: 1px dashed var(--rule);
 }
 
-.experience ul {
+.experience-entries {
   display: grid;
-  gap: .55rem;
+  gap: .45rem;
   margin: .75rem 0 0;
   padding: 0;
   list-style: none;
 }
 
-.experience li {
-  padding-inline-start: .65rem;
-  border-inline-start: 2px solid var(--matcha);
+.experience-entry {
+  border-bottom: 1px dashed var(--rule);
+}
+
+.experience-entry > .experience-label,
+.experience-entry summary {
+  padding: .35rem .45rem;
+}
+
+.experience-entry summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .55rem;
+  min-height: 2.75rem;
+  border-radius: 2px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.experience-entry summary::-webkit-details-marker {
+  display: none;
+}
+
+.experience-entry summary:hover,
+.experience-entry details[open] > summary {
+  background: var(--matcha-wash);
+}
+
+.experience-label {
+  display: grid;
+  gap: .08rem;
+  line-height: 1.45;
+}
+
+.experience-label strong {
+  color: var(--tea-deep);
+}
+
+.experience-label > span {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .12rem .55rem;
+  font-size: .875rem;
+}
+
+.experience-label small {
+  align-self: center;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: .75rem;
+}
+
+.experience-entry summary svg {
+  flex: none;
+  color: var(--tea);
+  transition: transform .18s ease;
+}
+
+.experience-entry details[open] > summary svg {
+  transform: rotate(180deg);
+}
+
+.experience-bubble {
+  position: relative;
+  margin: .7rem .1rem .45rem;
+  padding: .7rem .7rem .7rem 1.65rem;
+  border: 1px solid var(--rule);
+  border-radius: .35rem;
+  background: var(--sakura-wash);
+  font-size: .9rem;
+  line-height: 1.55;
+}
+
+.experience-bubble::before {
+  position: absolute;
+  top: -.28rem;
+  left: .9rem;
+  width: .5rem;
+  height: .5rem;
+  border-top: 1px solid var(--rule);
+  border-left: 1px solid var(--rule);
+  background: var(--sakura-wash);
+  content: '';
+  transform: rotate(45deg);
+}
+
+.experience-bubble li + li {
+  margin-top: .45rem;
 }
 
 .profile-interests {

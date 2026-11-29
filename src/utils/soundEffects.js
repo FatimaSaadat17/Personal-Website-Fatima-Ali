@@ -1,4 +1,5 @@
-// Synthesized retro floppy disk sound effects using Web Audio API
+import keyboardUrl from '../assets/rainy-75-keyboard.wav?url';
+import { keys } from '../assets/rainy-75-key-timings.json';
 
 let audioCtx = null;
 
@@ -10,10 +11,17 @@ function getAudioContext() {
       audioCtx = new AudioContextClass();
     }
   }
-  if (audioCtx && audioCtx.state === 'suspended') {
-    audioCtx.resume();
-  }
   return audioCtx;
+}
+
+export function unlockSiteAudio(event) {
+  if (event && !event.isTrusted) return;
+  try {
+    const ctx = getAudioContext();
+    if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {});
+  } catch {
+    // The site is still usable when audio is unavailable.
+  }
 }
 
 /**
@@ -22,7 +30,7 @@ function getAudioContext() {
 export function playHoverTick() {
   try {
     const ctx = getAudioContext();
-    if (!ctx) return;
+    if (ctx?.state !== 'running') return;
 
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
@@ -87,4 +95,53 @@ export function playDiskInsertSound() {
       } catch (err) {}
     }, 45);
   } catch (e) {}
+}
+
+const punctuationKeys = { ' ': 'Space', ',': 'Comma', '’': 'Quote', '.': 'Period' };
+let keyboardLoading;
+let keyboardBuffer;
+let keyboardOutput;
+
+export function prepareTypingSound() {
+  let ctx;
+  try {
+    ctx = getAudioContext();
+  } catch {
+    return;
+  }
+  if (!ctx) return;
+
+  keyboardLoading ??= fetch(keyboardUrl)
+    .then(response => {
+      if (!response.ok) throw new Error('Could not load the keyboard recording');
+      return response.arrayBuffer();
+    })
+    .then(data => ctx.decodeAudioData(data))
+    .then(buffer => {
+      keyboardOutput = ctx.createGain();
+      keyboardOutput.gain.value = 0.45;
+      keyboardOutput.connect(ctx.destination);
+      keyboardBuffer = buffer;
+    })
+    .catch(() => { keyboardLoading = undefined; });
+
+  return keyboardLoading;
+}
+
+export function isTypingSoundReady() {
+  return Boolean(keyboardBuffer) && audioCtx.state === 'running';
+}
+
+export function playTypingSound(character) {
+  if (!isTypingSoundReady()) return;
+
+  const key = punctuationKeys[character] ?? 'Key' + character.toUpperCase();
+  const timing = keys[key];
+  if (!timing) return;
+
+  const [start, end] = timing;
+  const source = audioCtx.createBufferSource();
+  source.buffer = keyboardBuffer;
+  source.connect(keyboardOutput);
+  source.start(0, start / 1000, (end - start) / 1000);
 }
