@@ -171,20 +171,18 @@
 /* Opening spread */
 
 .hero {
-  position: relative;
   isolation: isolate;
-  display: grid;
-  place-items: center;
-  width: min(89rem, 100% - clamp(1.5rem, 6vw, 6rem));
-  min-height: clamp(34rem, 46vw, 42.5rem);
+  width: min(89rem, 100% - clamp(1.75rem, 6vw, 6rem));
   margin-inline: auto;
-  padding-block: 4.5rem;
 }
 
 .hero-copy {
-  position: relative;
+  grid-area: copy;
+  align-self: center;
+  justify-self: center;
   z-index: 1;
-  width: min(42rem, 60%);
+  width: min(100%, 44rem);
+  padding: .6rem clamp(.65rem, 1.75vw, 1.5rem);
   text-align: center;
   animation: settle-in .45s ease-out both;
 }
@@ -244,25 +242,35 @@
 }
 
 .hero-trinkets {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
+  display: grid;
+  grid-template-areas:
+    "lily . folding-fan . stamp drinks . orchid"
+    "laptop calico copy copy copy copy lotus-fan plush"
+    "cover cover copy copy copy copy bowl ."
+    "cover cover copy copy copy copy camera matcha"
+    "cake . bottle . resting . dango motion";
+  grid-template-columns: repeat(2, minmax(0, 1fr)) repeat(4, minmax(0, 1.22fr)) repeat(2, minmax(0, 1fr));
+  grid-template-rows: auto repeat(3, 1fr) auto;
+  align-items: center;
+  justify-items: center;
+  gap: clamp(.4rem, .9vw, .8rem);
+  min-height: clamp(37rem, 50vw, 45rem);
+  padding-block: clamp(.85rem, 1.35vw, 1.25rem);
+  padding-inline: clamp(.5rem, .85vw, .85rem);
 }
 
 .hero-profile-cover {
-  position: absolute;
-  top: 42%;
-  left: 8.7%;
-  width: clamp(7.2rem, 13.5vw, 13rem);
+  position: relative;
+  grid-area: cover;
+  z-index: 1;
+  width: min(78%, clamp(7rem, 12.8vw, 12rem));
   padding: .4rem .4rem .35rem;
   border: 1px solid var(--rule);
   background: var(--paper);
   color: var(--tea-deep);
   text-align: center;
-  pointer-events: auto;
   -webkit-tap-highlight-color: transparent;
-  transform: rotate(-10deg);
+  transform: rotate(-9deg);
 }
 
 .hero-profile-cover::before {
@@ -315,10 +323,9 @@
 }
 
 .hero-motion-toggle {
-  position: absolute;
-  z-index: 1;
-  right: .25rem;
-  bottom: .55rem;
+  grid-area: motion;
+  align-self: end;
+  justify-self: end;
   display: grid;
   place-items: center;
   width: 2.75rem;
@@ -328,7 +335,6 @@
   border-radius: 50%;
   color: var(--tea-deep);
   background: var(--rice);
-  pointer-events: auto;
 }
 
 .hero-motion-toggle:hover {
@@ -336,18 +342,16 @@
 }
 
 .hero-trinket {
-  position: absolute;
-  width: var(--trinket-width);
+  width: min(100%, var(--trinket-width));
   min-width: 2.75rem;
   min-height: 2.75rem;
   border: 0;
   padding: 0;
   background: transparent;
-  pointer-events: auto;
   transform: rotate(var(--trinket-tilt));
   translate:
-    calc(var(--trinket-drift-x) * var(--trinket-scroll, 0))
-    calc(var(--trinket-drift-y) * var(--trinket-scroll, 0));
+    calc(var(--trinket-drift-x) * var(--trinket-scroll, 0) * .65)
+    calc(var(--trinket-drift-y) * var(--trinket-scroll, 0) * .65);
 }
 
 .hero-trinket-art {
@@ -384,46 +388,42 @@
 }
 
 .hero-trinket-lily {
-  --trinket-width: clamp(5.2rem, 11.4vw, 11.6rem);
+  grid-area: lily;
+  --trinket-width: clamp(4.25rem, 8.5vw, 7rem);
   --trinket-tilt: -15deg;
   --trinket-drift-x: -9px;
   --trinket-drift-y: 25px;
   --trinket-tempo: 4.65s;
   --trinket-phase: -1.2s;
-  top: 7%;
-  left: 2.1%;
 }
 
 .hero-trinket-laptop {
-  --trinket-width: clamp(3.5rem, 6.7vw, 6rem);
+  grid-area: laptop;
+  --trinket-width: clamp(3.1rem, 5.8vw, 5.25rem);
   --trinket-tilt: -7deg;
   --trinket-drift-x: -5px;
   --trinket-drift-y: 31px;
   --trinket-phase: -2.1s;
-  top: 10%;
-  left: 18.5%;
 }
 
 .hero-trinket-plush {
-  --trinket-width: clamp(3.5rem, 7.15vw, 6.9rem);
+  grid-area: plush;
+  --trinket-width: clamp(3.5rem, 6.6vw, 6rem);
   --trinket-tilt: 11deg;
   --trinket-drift-x: 5px;
   --trinket-drift-y: 19px;
   --trinket-tempo: 3.4s;
   --trinket-phase: -.8s;
-  top: 32%;
-  right: 15%;
 }
 
 .hero-trinket-bottle {
-  --trinket-width: clamp(3.1rem, 6vw, 5.35rem);
+  grid-area: bottle;
+  --trinket-width: clamp(3rem, 4.55vw, 4.25rem);
   --trinket-tilt: -10deg;
   --trinket-drift-x: 7px;
   --trinket-drift-y: -21px;
   --trinket-tempo: 3.65s;
   --trinket-phase: -2.5s;
-  bottom: 13%;
-  left: 1.75%;
 }
 
 .hero-trinket-bottle img {
@@ -431,131 +431,123 @@
 }
 
 .hero-trinket-resting {
-  --trinket-width: clamp(4.6rem, 9.8vw, 8.7rem);
+  grid-area: resting;
+  --trinket-width: clamp(4.25rem, 8.6vw, 7.65rem);
   --trinket-tilt: 5deg;
   --trinket-drift-x: 11px;
   --trinket-drift-y: 6px;
   --trinket-tempo: 4.8s;
-  bottom: 8.4%;
-  left: 26%;
 }
 
 .hero-trinket-matcha {
-  --trinket-width: clamp(3.3rem, 6.2vw, 5.9rem);
+  grid-area: matcha;
+  --trinket-width: clamp(3.3rem, 5.65vw, 5.4rem);
   --trinket-tilt: 12deg;
   --trinket-drift-x: -3px;
   --trinket-drift-y: 17px;
   --trinket-tempo: 3.5s;
   --trinket-phase: -1.15s;
-  right: 7.5%;
-  bottom: 8%;
 }
 
 .hero-trinket-orchid {
-  --trinket-width: clamp(6rem, 13vw, 13rem);
+  grid-area: orchid;
+  --trinket-width: clamp(4.35rem, 9.75vw, 8.6rem);
   --trinket-tilt: 14deg;
   --trinket-drift-x: 6px;
   --trinket-drift-y: 24px;
   --trinket-tempo: 4.45s;
   --trinket-phase: -3.1s;
-  top: 7.5%;
-  right: 2.35%;
 }
 
 .hero-trinket-bowl {
-  --trinket-width: clamp(4.8rem, 10.5vw, 9.5rem);
+  grid-area: bowl;
+  --trinket-width: clamp(4.45rem, 8.85vw, 8.25rem);
   --trinket-tilt: 13deg;
   --trinket-drift-x: -5px;
   --trinket-drift-y: -13px;
   --trinket-tempo: 4.1s;
   --trinket-phase: -.55s;
-  right: 1.8%;
-  top: 44%;
 }
 
 .hero-trinket-stamp {
-  --trinket-width: clamp(2.9rem, 5.7vw, 5.2rem);
+  grid-area: stamp;
+  justify-self: end;
+  margin-inline-end: .45rem;
+  --trinket-width: clamp(2.9rem, 5.4vw, 4.7rem);
   --trinket-tilt: -13deg;
   --trinket-drift-x: 5px;
   --trinket-drift-y: 12px;
   --trinket-tempo: 4.3s;
   --trinket-phase: -2.9s;
-  right: 23.5%;
-  bottom: 12%;
 }
 
 .hero-trinket-lotus-fan {
-  --trinket-width: clamp(3rem, 5.25vw, 4.55rem);
+  grid-area: lotus-fan;
+  --trinket-width: clamp(2.75rem, 5vw, 4.3rem);
   --trinket-tilt: 18deg;
   --trinket-drift-x: 5px;
   --trinket-drift-y: 9px;
   --trinket-phase: -.65s;
-  top: 5%;
-  right: 21%;
 }
 
 .hero-trinket-calico {
-  --trinket-width: clamp(2.85rem, 5.4vw, 5rem);
+  grid-area: calico;
+  --trinket-width: clamp(2.85rem, 5.1vw, 4.5rem);
   --trinket-tilt: 8deg;
   --trinket-drift-x: -6px;
   --trinket-drift-y: 9px;
   --trinket-tempo: 4.2s;
   --trinket-phase: -1.45s;
-  top: 55.5%;
-  left: 27%;
 }
 
 .hero-trinket-dango {
-  --trinket-width: clamp(2.85rem, 5.3vw, 4.55rem);
+  grid-area: dango;
+  --trinket-width: clamp(2.85rem, 4.95vw, 4.2rem);
   --trinket-tilt: 8deg;
   --trinket-drift-x: -3px;
   --trinket-drift-y: -10px;
   --trinket-phase: -2.3s;
-  right: .8%;
-  bottom: 12%;
 }
 
 .hero-trinket-drinks {
-  --trinket-width: clamp(3.5rem, 6.6vw, 6rem);
+  grid-area: drinks;
+  justify-self: start;
+  margin-inline-start: .45rem;
+  --trinket-width: clamp(3.5rem, 6.4vw, 5.8rem);
   --trinket-tilt: -8deg;
   --trinket-drift-x: 7px;
   --trinket-drift-y: -4px;
   --trinket-tempo: 4.25s;
   --trinket-phase: -1.3s;
-  right: 32%;
-  bottom: 10.75%;
 }
 
 .hero-trinket-folding-fan {
-  --trinket-width: clamp(4.85rem, 8.55vw, 7.65rem);
+  grid-area: folding-fan;
+  --trinket-width: clamp(4.85rem, 8.4vw, 7.65rem);
   --trinket-tilt: -8deg;
   --trinket-drift-x: -3px;
   --trinket-drift-y: 8px;
   --trinket-tempo: 4.6s;
   --trinket-phase: -3.3s;
-  top: 1.5%;
-  left: 25.6%;
 }
 
 .hero-trinket-cake {
-  --trinket-width: clamp(3.05rem, 5.55vw, 4.65rem);
+  grid-area: cake;
+  --trinket-width: clamp(3.05rem, 5.1vw, 4.3rem);
   --trinket-tilt: -10deg;
   --trinket-drift-x: 3px;
   --trinket-drift-y: 10px;
   --trinket-phase: -1.7s;
-  top: 36%;
-  left: 1.7%;
 }
 
 .hero-trinket-camera {
-  --trinket-width: clamp(4.05rem, 8.3vw, 7.35rem);
+  grid-area: camera;
+  --trinket-width: clamp(4.05rem, 7.6vw, 7.1rem);
   --trinket-tilt: 10deg;
   --trinket-drift-x: 5px;
   --trinket-drift-y: 8px;
   --trinket-tempo: 4.45s;
   --trinket-phase: -2.45s;
-  top: 60%;
-  right: 21.5%;
 }
 
 .hero-index {
@@ -1518,88 +1510,26 @@ body:has(.profile-dialog[open]) .hero-trinket-art {
   }
 }
 
-@media (min-width: 43.01rem) and (max-width: 59rem) {
-  .hero {
-    min-height: 36rem;
-  }
-
-  .hero-profile-cover {
-    left: 3.8%;
-    width: clamp(5.55rem, 12vw, 7.75rem);
-  }
-
-  .hero-trinket-laptop {
-    --trinket-drift-y: 10px;
-    top: 4.75%;
-    left: 18%;
-  }
-
-  .hero-trinket-resting {
-    left: 22%;
-    bottom: 5.7%;
-  }
-}
-
-@media (min-width: 43.01rem) and (max-width: 87rem) {
-  .hero-trinket-lotus-fan {
-    --trinket-width: clamp(2.75rem, 5.3vw, 3.65rem);
-    top: 4.5%;
-    right: 20%;
-  }
-
-  .hero-trinket-calico {
-    --trinket-width: clamp(2.75rem, 5.1vw, 3.6rem);
-    top: 71.5%;
-    left: 12.8%;
-  }
-
-  .hero-trinket-dango {
-    --trinket-width: clamp(2.75rem, 5.1vw, 3.6rem);
-    right: .4%;
-    bottom: 15.5%;
-  }
-
-  .hero-trinket-drinks {
-    --trinket-width: clamp(3.1rem, 7.15vw, 4.8rem);
-    right: 32%;
-    bottom: 4.25%;
-  }
-
-  .hero-trinket-folding-fan {
-    --trinket-width: clamp(4.7rem, 9.4vw, 6.25rem);
-    top: 2%;
-    left: 34.5%;
-  }
-
-  .hero-trinket-cake {
-    --trinket-width: clamp(2.8rem, 5.3vw, 3.85rem);
-    top: 25%;
-    left: 2.8%;
-  }
-
-  .hero-trinket-camera {
-    --trinket-width: clamp(3.75rem, 7.6vw, 5.65rem);
-    top: 70%;
-    right: 17%;
-  }
-
-  .hero-trinket-matcha { right: 9%; }
-}
-
-@media (min-width: 59.01rem) and (max-width: 87rem) {
-  .hero {
-    min-height: clamp(38.5rem, 51vw, 41rem);
-  }
-}
-
-@media (max-width: 43rem) {
-  .hero {
+@media (max-width: 51rem) {
+  .hero-trinkets {
+    grid-template-areas:
+      "lily laptop stamp drinks"
+      "orchid folding-fan lotus-fan dango"
+      "copy copy copy copy"
+      "bowl cover cover matcha"
+      "cake cover cover plush"
+      "bottle resting calico camera"
+      ". . . motion";
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: auto auto auto 1fr 1fr auto auto;
+    gap: clamp(.45rem, 2.25vw, .85rem);
     min-height: 0;
-    padding: 11.75rem .35rem clamp(18.75rem, 52vw, 20.8rem);
+    padding-block: 1rem .45rem;
   }
 
   .hero-copy {
-    width: min(100%, 28rem);
+    width: min(100%, 29rem);
+    padding-block: 1rem 1.3rem;
   }
 
   .hero h1 {
@@ -1611,146 +1541,36 @@ body:has(.profile-dialog[open]) .hero-trinket-art {
   }
 
   .hero-profile-cover {
-    top: auto;
-    right: auto;
-    bottom: 5.4rem;
-    left: 50%;
-    width: clamp(7.6rem, 35vw, 10.6rem);
-    transform: translateX(-50%) rotate(-9deg);
+    width: min(84%, 10rem);
+    transform: rotate(-7deg);
   }
 
-  .hero-trinket-lily {
-    --trinket-width: clamp(3.45rem, 16vw, 5.4rem);
-    --trinket-drift-x: 1px;
-    --trinket-drift-y: 12px;
-    top: 1.5rem;
-    left: 4%;
-  }
-
-  .hero-trinket-laptop {
-    --trinket-width: clamp(2.75rem, 10vw, 3.5rem);
-    --trinket-drift-x: 1px;
-    --trinket-drift-y: 15px;
-    top: .65rem;
-    left: 29%;
-  }
-
-  .hero-trinket-orchid {
-    --trinket-width: clamp(3.85rem, 18vw, 5.6rem);
-    --trinket-drift-x: -2px;
-    --trinket-drift-y: 11px;
-    top: 1.17rem;
-    right: 4%;
-  }
-
-  .hero-trinket-stamp {
-    --trinket-width: clamp(2.75rem, 11vw, 3.9rem);
-    --trinket-drift-x: -4px;
-    --trinket-drift-y: 9px;
-    top: 2.25rem;
-    right: 27%;
-    bottom: auto;
-  }
-
-  .hero-trinket-bowl {
-    --trinket-width: clamp(3.3rem, 15vw, 5.25rem);
-    --trinket-drift-x: -2px;
-    --trinket-drift-y: -7px;
-    top: auto;
-    right: auto;
-    bottom: 12.6rem;
-    left: 5%;
-  }
-
-  .hero-trinket-bottle {
-    --trinket-width: clamp(2.75rem, 11vw, 3.8rem);
-    --trinket-drift-x: -3px;
-    --trinket-drift-y: -9px;
-    bottom: 7.85rem;
-    left: 5%;
-  }
-
-  .hero-trinket-resting {
-    --trinket-width: clamp(4.05rem, 19vw, 5.5rem);
-    --trinket-drift-x: 5px;
-    bottom: 4.5rem;
-    left: 9%;
-  }
-
-  .hero-trinket-matcha {
-    --trinket-width: clamp(2.95rem, 13vw, 4.4rem);
-    --trinket-drift-y: 10px;
-    right: 5%;
-    bottom: 12.55rem;
-  }
-
-  .hero-trinket-plush {
-    --trinket-width: clamp(3rem, 14vw, 4.5rem);
-    --trinket-drift-x: -3px;
-    --trinket-drift-y: 10px;
-    top: auto;
-    right: 7%;
-    bottom: 7.35rem;
-  }
-
-  .hero-trinket-lotus-fan {
-    --trinket-width: clamp(2.75rem, 10vw, 3.5rem);
-    --trinket-drift-y: 7px;
-    top: 5.4rem;
-    right: auto;
-    left: 9.5%;
-  }
-
-  .hero-trinket-folding-fan {
-    --trinket-width: clamp(4.5rem, 20vw, 6.4rem);
-    --trinket-drift-y: 7px;
-    top: 6.2rem;
-    left: 40%;
-  }
-
-  .hero-trinket-dango {
-    --trinket-width: clamp(2.75rem, 11.3vw, 4.1rem);
-    --trinket-drift-y: -5px;
-    top: 6rem;
-    right: 7%;
-    bottom: auto;
-  }
-
-  .hero-trinket-cake {
-    --trinket-width: clamp(2.75rem, 11vw, 4rem);
-    --trinket-drift-y: -6px;
-    top: auto;
-    bottom: .65rem;
-    left: 5%;
-  }
-
-  .hero-trinket-drinks {
-    --trinket-width: clamp(2.85rem, 12.2vw, 4.3rem);
-    --trinket-drift-x: 1px;
-    --trinket-drift-y: 3px;
-    top: 5.55rem;
-    right: 24%;
-    bottom: auto;
-  }
-
-  .hero-trinket-camera {
-    --trinket-width: clamp(3.35rem, 17vw, 5.7rem);
-    --trinket-drift-x: 2px;
-    --trinket-drift-y: 1px;
-    top: auto;
-    right: 24.5%;
-    bottom: .8rem;
-  }
-
+  .hero-trinket-lily { --trinket-width: clamp(3.25rem, 15.5vw, 4.9rem); }
+  .hero-trinket-laptop { --trinket-width: clamp(2.75rem, 12vw, 3.75rem); }
+  .hero-trinket-plush { --trinket-width: clamp(2.9rem, 14vw, 4.6rem); }
+  .hero-trinket-bottle { --trinket-width: clamp(2.75rem, 12vw, 3.7rem); }
+  .hero-trinket-resting { --trinket-width: clamp(3.7rem, 18.5vw, 5.7rem); }
+  .hero-trinket-matcha { --trinket-width: clamp(2.75rem, 13vw, 4rem); }
+  .hero-trinket-orchid { --trinket-width: clamp(3.6rem, 17vw, 5.6rem); }
+  .hero-trinket-bowl { --trinket-width: clamp(3.1rem, 15vw, 4.75rem); }
+  .hero-trinket-stamp { --trinket-width: clamp(2.75rem, 12vw, 3.8rem); }
+  .hero-trinket-lotus-fan { --trinket-width: clamp(2.75rem, 10vw, 3.25rem); }
   .hero-trinket-calico {
-    --trinket-width: clamp(2.75rem, 12vw, 3.65rem);
-    --trinket-drift-y: 5px;
-    top: auto;
-    right: 5.25%;
-    bottom: 3rem;
-    left: auto;
+    --trinket-width: clamp(2.75rem, 12vw, 3.6rem);
+    margin-block-start: 1rem;
   }
+  .hero-trinket-dango { --trinket-width: clamp(2.75rem, 12.5vw, 3.95rem); }
+  .hero-trinket-drinks { --trinket-width: clamp(2.8rem, 13.5vw, 4.25rem); }
+  .hero-trinket-folding-fan { --trinket-width: clamp(3.25rem, 17vw, 6rem); }
+  .hero-trinket-cake { --trinket-width: clamp(2.75rem, 13vw, 4rem); }
+  .hero-trinket-camera { --trinket-width: clamp(3.45rem, 17vw, 5.75rem); }
 
+  .hero-motion-toggle {
+    justify-self: end;
+  }
+}
+
+@media (max-width: 43rem) {
   .hero-index-inner {
     justify-content: start;
     column-gap: .8rem;

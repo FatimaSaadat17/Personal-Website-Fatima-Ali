@@ -22,17 +22,17 @@ function Hero({ onNavigate, onOpenProfile, profileDialogRef, onCloseProfile }) {
   return (
     <section className="hero-banner" aria-labelledby="hero-heading">
       <div className="hero">
-        <div className="hero-copy">
-          <p className="eyebrow hero-eyebrow">{profile.title}</p>
-          <h1 id="hero-heading">Hi, I’m <em>{firstName}</em><br />{lastName.join(' ')}<span className="hero-period">.</span></h1>
-          <p className="hero-intro">{profile.tagline}</p>
-          <div className="hero-actions">
-            <a className="primary-button" href="#disk-projects" onClick={onNavigate}>Explore my work</a>
+        <HeroTrinkets onOpenProfile={onOpenProfile}>
+          <div className="hero-copy">
+            <p className="eyebrow hero-eyebrow">{profile.title}</p>
+            <h1 id="hero-heading">Hi, I’m <em>{firstName}</em><br />{lastName.join(' ')}<span className="hero-period">.</span></h1>
+            <p className="hero-intro">{profile.tagline}</p>
+            <div className="hero-actions">
+              <a className="primary-button" href="#disk-projects" onClick={onNavigate}>Explore my work</a>
+            </div>
+            {availability && <p className="availability"><span />{availability}</p>}
           </div>
-          {availability && <p className="availability"><span />{availability}</p>}
-        </div>
-
-        <HeroTrinkets onOpenProfile={onOpenProfile} />
+        </HeroTrinkets>
       </div>
 
       <div className="hero-index">

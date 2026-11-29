@@ -185,7 +185,7 @@ function playTrinket(event, { peak, rebound }, motionPaused) {
   ], { id: reactionId, duration: 620, easing: 'ease-in-out' });
 }
 
-export default function HeroTrinkets({ onOpenProfile }) {
+export default function HeroTrinkets({ children, onOpenProfile }) {
   const layerRef = useRef(null);
   const [motionPaused, setMotionPaused] = useState(false);
   const motionLabel = motionPaused ? 'Resume collage motion' : 'Pause collage motion';
@@ -242,7 +242,8 @@ export default function HeroTrinkets({ onOpenProfile }) {
   }, [motionPaused]);
 
   return (
-    <div ref={layerRef} className="hero-trinkets" role="group" aria-label="Hero collage" data-motion-paused={motionPaused}>
+    <div ref={layerRef} className="hero-trinkets" data-motion-paused={motionPaused}>
+      {children}
       <button
         type="button"
         className="hero-motion-toggle"
