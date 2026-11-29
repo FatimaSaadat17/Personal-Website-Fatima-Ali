@@ -1,9 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
 import Navbar from './components/Navbar';
 import HeroTrinkets from './components/HeroTrinkets';
-import { BotanicalDrawing, SectionHeading } from './components/PortfolioDetails';
-import AboutSection from './components/Sections/AboutSection';
+import ProfileDialog from './components/ProfileDialog';
 import GreetingsSection from './components/Sections/GreetingsSection';
 import MusicTasteAnalyzerSection from './components/Sections/MusicTasteAnalyzerSection';
 import ProjectsSection from './components/Sections/ProjectsSection';
@@ -15,62 +14,63 @@ import './App.css';
 const { profile } = portfolioData;
 const availability = profile.stats.find(({ label }) => label === 'Status')?.value;
 
-function Hero({ onNavigate }) {
+const profileFragments = ['#disk-about', '#contact'];
+
+function Hero({ onNavigate, onOpenProfile, profileDialogRef, onCloseProfile }) {
   const [firstName, ...lastName] = profile.name.split(' ');
 
   return (
-    <section className="hero" aria-labelledby="hero-heading">
-      <div className="hero-copy">
-        <p className="eyebrow hero-eyebrow">{profile.title}</p>
-        <h1 id="hero-heading">Hi, I’m <em>{firstName}</em><br />{lastName.join(' ')}<span className="hero-period">.</span></h1>
-        <p className="hero-intro">{profile.tagline}</p>
-        <div className="hero-actions">
-          <a className="primary-button" href="#disk-projects" onClick={onNavigate}>Explore my work</a>
-        </div>
-        {availability && <p className="availability"><span />{availability}</p>}
-      </div>
-
-      <HeroTrinkets portraitAlt={profile.name + ' taking a mirror selfie'} />
-    </section>
-  );
-}
-
-function Contact() {
-  const emailAddresses = profile.socialLinks.email.split('|').map(email => email.trim());
-
-  return (
-    <section className="contact-section" id="contact" tabIndex={-1} aria-labelledby="contact-heading">
-      <div className="site-shell contact-inner">
-        <div>
-          <SectionHeading id="contact-heading" label="Contact" description="For research, collaborations, or just a hello.">
-            Let’s have a <em>matcha.</em>
-          </SectionHeading>
-          <BotanicalDrawing className="contact-botanical" />
+    <section className="hero-banner" aria-labelledby="hero-heading">
+      <div className="hero">
+        <div className="hero-copy">
+          <p className="eyebrow hero-eyebrow">{profile.title}</p>
+          <h1 id="hero-heading">Hi, I’m <em>{firstName}</em><br />{lastName.join(' ')}<span className="hero-period">.</span></h1>
+          <p className="hero-intro">{profile.tagline}</p>
+          <div className="hero-actions">
+            <a className="primary-button" href="#disk-projects" onClick={onNavigate}>Explore my work</a>
+          </div>
+          {availability && <p className="availability"><span />{availability}</p>}
         </div>
 
-        <address className="contact-links">
-          <div className="contact-row">
-            <span className="eyebrow">Email</span>
-            <div className="contact-emails">
-              {emailAddresses.map(email => <a key={email} href={'mailto:' + email}>{email}</a>)}
-            </div>
-          </div>
-          <div className="contact-row">
-            <span className="eyebrow">Elsewhere</span>
-            <div className="contact-socials">
-              <a href={profile.socialLinks.github} target="_blank" rel="noreferrer">GitHub</a>
-              <a href="https://www.linkedin.com/in/fatima-ali-029916390" target="_blank" rel="noreferrer">LinkedIn</a>
-              <a href="https://canva.link/cnz6ekky5i8u8mn" target="_blank" rel="noreferrer">Résumé</a>
-            </div>
-          </div>
-        </address>
+        <HeroTrinkets portraitAlt={profile.name + ' taking a mirror selfie'} onOpenProfile={onOpenProfile} />
       </div>
+
+      <div className="hero-index">
+        <div className="site-shell hero-index-inner">
+          <span>{profile.university}</span>
+          <span>{profile.location}</span>
+          <span>{profile.year}</span>
+        </div>
+      </div>
+
+      <ProfileDialog dialogRef={profileDialogRef} onClose={onCloseProfile} />
     </section>
   );
 }
 
 export default function App() {
   const [soundEnabled, setSoundEnabled] = useState(false);
+  const profileDialog = useRef(null);
+  const profileTrigger = useRef(null);
+
+  useEffect(() => {
+    function openBookmarkedProfile() {
+      const { hash } = window.location;
+      if (!profileFragments.includes(hash)) return;
+
+      const dialog = profileDialog.current;
+      if (!dialog.open) dialog.showModal();
+      if (hash === '#contact') {
+        dialog.querySelector('#contact').focus();
+      } else {
+        dialog.scrollTop = 0;
+      }
+    }
+
+    openBookmarkedProfile();
+    window.addEventListener('hashchange', openBookmarkedProfile);
+    return () => window.removeEventListener('hashchange', openBookmarkedProfile);
+  }, []);
 
   function toggleSound() {
     if (!soundEnabled) playDiskInsertSound();
@@ -79,26 +79,42 @@ export default function App() {
 
   const onNavigate = soundEnabled ? playDiskInsertSound : () => {};
 
+  function openProfile(event) {
+    const dialog = profileDialog.current;
+    profileTrigger.current = event.currentTarget;
+    dialog.showModal();
+    dialog.scrollTop = 0;
+    onNavigate();
+  }
+
+  function closeProfile() {
+    const { hash, pathname, search } = window.location;
+    if (profileFragments.includes(hash)) {
+      window.history.replaceState(window.history.state, '', pathname + search);
+    }
+
+    const trigger = profileTrigger.current;
+    profileTrigger.current = null;
+
+    if (trigger?.getClientRects().length) {
+      trigger.focus({ preventScroll: true });
+      return;
+    }
+
+    const fallback = document.getElementById(trigger ? 'navigation-toggle' : 'profile-cover');
+    fallback?.focus();
+  }
+
   return (
     <div id="top" tabIndex={-1}>
       <a className="skip-link" href="#main-content">Skip to content</a>
-      <Navbar name={profile.name} onNavigate={onNavigate} onHover={soundEnabled ? playHoverTick : undefined} />
+      <Navbar name={profile.name} onNavigate={onNavigate} onOpenProfile={openProfile} onHover={soundEnabled ? playHoverTick : undefined} />
       <main id="main-content" tabIndex={-1}>
-        <Hero onNavigate={onNavigate} />
-        <div className="hero-index">
-          <div className="site-shell hero-index-inner">
-            <span>{profile.university}</span>
-            <span>{profile.location}</span>
-            <span>{profile.year}</span>
-          </div>
-        </div>
-
+        <Hero onNavigate={onNavigate} onOpenProfile={openProfile} profileDialogRef={profileDialog} onCloseProfile={closeProfile} />
         <ProjectsSection />
-        <AboutSection />
         <SkillsSection />
         <GreetingsSection />
         <MusicTasteAnalyzerSection />
-        <Contact />
       </main>
 
       <footer className="site-footer">

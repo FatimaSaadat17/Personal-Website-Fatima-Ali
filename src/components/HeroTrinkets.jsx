@@ -115,7 +115,7 @@ function playTrinket(event, { peak, rebound }, motionPaused) {
   ], { id: reactionId, duration: 620, easing: 'ease-in-out' });
 }
 
-export default function HeroTrinkets({ portraitAlt }) {
+export default function HeroTrinkets({ portraitAlt, onOpenProfile }) {
   const layerRef = useRef(null);
   const [motionPaused, setMotionPaused] = useState(false);
   const motionLabel = motionPaused ? 'Resume collage motion' : 'Pause collage motion';
@@ -182,9 +182,10 @@ export default function HeroTrinkets({ portraitAlt }) {
       >
         {motionPaused ? <Play size={17} aria-hidden="true" /> : <Pause size={17} aria-hidden="true" />}
       </button>
-      <figure className="hero-portrait">
+      <button type="button" className="hero-portrait" id="profile-cover" aria-haspopup="dialog" aria-controls="profile-file" onClick={onOpenProfile}>
         <img src={portrait} width="630" height="840" alt={portraitAlt} />
-      </figure>
+        <span>Open profile</span>
+      </button>
       {trinkets.map(trinket => (
         <button
           key={trinket.name}

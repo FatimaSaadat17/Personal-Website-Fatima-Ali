@@ -19,13 +19,3 @@ export function TeaDrawing({ className }) {
     </svg>
   );
 }
-
-export function BotanicalDrawing({ className }) {
-  return (
-    <svg className={className} viewBox="0 0 118 126" fill="none" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M20 114C43 100 69 70 86 31M39 98c5-22-4-31-18-38-2 19 2 32 18 38ZM57 82c14-17 29-19 46-16-7 16-24 23-46 16ZM65 68c5-24-6-37-20-44-2 18 3 34 20 44ZM77 56c5-13 20-21 35-19-5 14-18 22-35 19ZM86 31C83 15 90 8 105 4c0 12-7 23-19 27Z" />
-      <path d="m39 98-10-26m28 10 30-11M65 68 51 39m26 17 23-13M85 34l14-22" />
-      <path d="M16 33v14m-7-7h14m73 60v12m-6-6h12" />
-    </svg>
-  );
-}

@@ -4,17 +4,21 @@ import { TeaDrawing } from './PortfolioDetails';
 
 const navLinks = [
   { href: '#disk-projects', label: 'Work' },
-  { href: '#disk-about', label: 'About' },
   { href: '#disk-greetings', label: 'Guestbook' },
   { href: '#disk-music', label: 'Music' }
 ];
 
-export default function Navbar({ name, onNavigate, onHover }) {
+export default function Navbar({ name, onNavigate, onOpenProfile, onHover }) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   function followLink() {
     setMenuOpen(false);
     onNavigate();
+  }
+
+  function openProfile(event) {
+    setMenuOpen(false);
+    onOpenProfile(event);
   }
 
   function handleEscape(event) {
@@ -48,7 +52,9 @@ export default function Navbar({ name, onNavigate, onHover }) {
           {navLinks.map(({ href, label }) => (
             <a key={href} href={href} onClick={followLink} onMouseEnter={onHover}>{label}</a>
           ))}
-          <a className="nav-contact" href="#contact" onClick={followLink} onMouseEnter={onHover}>Get in touch</a>
+          <button type="button" className="nav-contact" aria-haspopup="dialog" aria-controls="profile-file" onClick={openProfile} onMouseEnter={onHover}>
+            About &amp; contact
+          </button>
         </nav>
       </div>
     </header>
