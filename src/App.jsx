@@ -32,7 +32,7 @@ function Hero({ onNavigate, onOpenProfile, profileDialogRef, onCloseProfile }) {
           {availability && <p className="availability"><span />{availability}</p>}
         </div>
 
-        <HeroTrinkets portraitAlt={profile.name + ' taking a mirror selfie'} onOpenProfile={onOpenProfile} />
+        <HeroTrinkets onOpenProfile={onOpenProfile} />
       </div>
 
       <div className="hero-index">

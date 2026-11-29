@@ -10,6 +10,7 @@ const emailAddresses = profile.socialLinks.email.split('|').map(email => email.t
 
 const experience = [
   'AI Engineer at NectarSearch.ae',
+  'AI & Automation Team member at UBFalcons',
   'Co-lead at UoBD Computing Club (Present)',
   'Outreach Officer at ACM UoBD (Present)',
   'Founding Engineer at Murtabit'

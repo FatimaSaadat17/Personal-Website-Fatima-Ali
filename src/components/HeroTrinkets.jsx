@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Pause, Play } from 'lucide-react';
-import portrait from '../assets/fatima-portrait.webp';
+import sonny from '../assets/trinkets/sonny.webp';
 import lily from '../assets/trinkets/green-lily.webp';
 import orchid from '../assets/trinkets/green-orchid.webp';
 import icedMatcha from '../assets/trinkets/iced-matcha.webp';
@@ -10,6 +10,13 @@ import miffyPlush from '../assets/trinkets/miffy-plush.webp';
 import miffyStamp from '../assets/trinkets/miffy-stamp.webp';
 import smiskiLaptop from '../assets/trinkets/smiski-laptop.webp';
 import smiskiResting from '../assets/trinkets/smiski-resting.webp';
+import lotusFan from '../assets/trinkets/lotus-fan.webp';
+import calico from '../assets/trinkets/calico-rabbit.webp';
+import dango from '../assets/trinkets/bunny-dango.webp';
+import milkDrinks from '../assets/trinkets/milk-drinks.webp';
+import foldingFan from '../assets/trinkets/folding-fan.webp';
+import matchaCake from '../assets/trinkets/matcha-cake.webp';
+import camera from '../assets/trinkets/pink-camera.webp';
 
 const reactionId = 'trinket-reaction';
 const reducedMotion = '(prefers-reduced-motion: reduce)';
@@ -95,6 +102,69 @@ const trinkets = [
     height: 352,
     peak: 'translateY(-14px) rotate(-12deg) scale(1.12)',
     rebound: 'rotate(7deg) scale(.94)'
+  },
+  {
+    name: 'lotus-fan',
+    label: 'Make the lotus fan swish',
+    src: lotusFan,
+    width: 252,
+    height: 453,
+    peak: 'rotate(-16deg) translateY(-5px)',
+    rebound: 'rotate(9deg)'
+  },
+  {
+    name: 'calico',
+    label: 'Make the Calico rabbit hop',
+    src: calico,
+    width: 236,
+    height: 395,
+    peak: 'translateY(-18px) rotate(9deg)',
+    rebound: 'translateY(2px) rotate(-5deg)'
+  },
+  {
+    name: 'dango',
+    label: 'Make the bunny dango twirl',
+    src: dango,
+    width: 250,
+    height: 289,
+    peak: 'rotate(22deg) translateY(-7px)',
+    rebound: 'rotate(-10deg)'
+  },
+  {
+    name: 'drinks',
+    label: 'Make the milk drinks clink',
+    src: milkDrinks,
+    width: 367,
+    height: 290,
+    peak: 'translateY(-8px) rotate(-8deg)',
+    rebound: 'translateX(4px) rotate(6deg)'
+  },
+  {
+    name: 'folding-fan',
+    label: 'Make the folding fan flutter',
+    src: foldingFan,
+    width: 414,
+    height: 248,
+    peak: 'translateY(-10px) rotate(11deg) scale(1.05)',
+    rebound: 'rotate(-7deg)'
+  },
+  {
+    name: 'cake',
+    label: 'Make the matcha cake bounce',
+    src: matchaCake,
+    width: 274,
+    height: 349,
+    peak: 'translateY(-12px) scale(1.05, .94)',
+    rebound: 'scale(.96, 1.04)'
+  },
+  {
+    name: 'camera',
+    label: 'Make the pink camera jiggle',
+    src: camera,
+    width: 390,
+    height: 227,
+    peak: 'translateX(-5px) rotate(-10deg)',
+    rebound: 'translateX(4px) rotate(7deg)'
   }
 ];
 
@@ -115,7 +185,7 @@ function playTrinket(event, { peak, rebound }, motionPaused) {
   ], { id: reactionId, duration: 620, easing: 'ease-in-out' });
 }
 
-export default function HeroTrinkets({ portraitAlt, onOpenProfile }) {
+export default function HeroTrinkets({ onOpenProfile }) {
   const layerRef = useRef(null);
   const [motionPaused, setMotionPaused] = useState(false);
   const motionLabel = motionPaused ? 'Resume collage motion' : 'Pause collage motion';
@@ -182,9 +252,9 @@ export default function HeroTrinkets({ portraitAlt, onOpenProfile }) {
       >
         {motionPaused ? <Play size={17} aria-hidden="true" /> : <Pause size={17} aria-hidden="true" />}
       </button>
-      <button type="button" className="hero-portrait" id="profile-cover" aria-haspopup="dialog" aria-controls="profile-file" onClick={onOpenProfile}>
-        <img src={portrait} width="630" height="840" alt={portraitAlt} />
-        <span>Open profile</span>
+      <button type="button" className="hero-profile-cover" id="profile-cover" aria-haspopup="dialog" aria-controls="profile-file" onClick={onOpenProfile}>
+        <img src={sonny} width="334" height="491" alt="" draggable={false} />
+        <span>Open me</span>
       </button>
       {trinkets.map(trinket => (
         <button
