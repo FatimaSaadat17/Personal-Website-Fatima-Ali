@@ -82,7 +82,7 @@ export default function ProfileDialog({ dialogRef, onClose }) {
             <p>3D Printing, Journaling with Hobonichis and Buying useless trinkets I'll definetly never end up using ;0</p>
           </div>
           <figure className="portrait-print">
-            <a href={import.meta.env.BASE_URL + 'figma_node_4_75.png'} target="_blank" rel="noreferrer" aria-label="View full-size ASCII portrait">
+            <a href={'https://krillion.to/en'} target="_blank" rel="noreferrer" aria-label="View full-size ASCII portrait">
               <img src={asciiPortrait} width="1040" height="518" loading="lazy" decoding="async" alt={profile.name + ' rendered in ASCII characters'} />
             </a>
           </figure>

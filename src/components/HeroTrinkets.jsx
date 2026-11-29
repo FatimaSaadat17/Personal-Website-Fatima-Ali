@@ -17,6 +17,11 @@ import milkDrinks from '../assets/trinkets/milk-drinks.webp';
 import foldingFan from '../assets/trinkets/folding-fan.webp';
 import matchaCake from '../assets/trinkets/matcha-cake.webp';
 import camera from '../assets/trinkets/pink-camera.webp';
+import biscuitTin from '../assets/trinkets/biscuit-tin.webp';
+import greenClock from '../assets/trinkets/green-clock.webp';
+import tamagotchi from '../assets/trinkets/pink-tamagotchi.webp';
+import floralCd from '../assets/trinkets/floral-cd.webp';
+import fishcake from '../assets/trinkets/pink-fishcake.webp';
 
 const reactionId = 'trinket-reaction';
 const reducedMotion = '(prefers-reduced-motion: reduce)';
@@ -165,6 +170,51 @@ const trinkets = [
     height: 227,
     peak: 'translateX(-5px) rotate(-10deg)',
     rebound: 'translateX(4px) rotate(7deg)'
+  },
+  {
+    name: 'biscuit-tin',
+    label: 'Make the biscuit tin bounce',
+    src: biscuitTin,
+    width: 374,
+    height: 455,
+    peak: 'translateY(-12px) rotate(-7deg)',
+    rebound: 'translateY(2px) rotate(4deg)'
+  },
+  {
+    name: 'clock',
+    label: 'Make the alarm clock shake',
+    src: greenClock,
+    width: 280,
+    height: 352,
+    peak: 'translateX(-5px) rotate(-9deg)',
+    rebound: 'translateX(5px) rotate(8deg)'
+  },
+  {
+    name: 'tamagotchi',
+    label: 'Make the Tamagotchi hop',
+    src: tamagotchi,
+    width: 377,
+    height: 368,
+    peak: 'translateY(-13px) rotate(8deg)',
+    rebound: 'translateY(2px) rotate(-5deg)'
+  },
+  {
+    name: 'cd',
+    label: 'Make the floral CD sway',
+    src: floralCd,
+    width: 340,
+    height: 335,
+    peak: 'rotate(11deg) scale(1.04)',
+    rebound: 'rotate(-7deg)'
+  },
+  {
+    name: 'fishcake',
+    label: 'Make the pink fishcake twirl',
+    src: fishcake,
+    width: 274,
+    height: 271,
+    peak: 'rotate(-18deg) translateY(-5px)',
+    rebound: 'rotate(10deg)'
   }
 ];
 
