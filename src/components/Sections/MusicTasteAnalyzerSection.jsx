@@ -1,61 +1,83 @@
 import React, { useState } from 'react';
+import { Disc3 } from 'lucide-react';
 import { analyzeMusicTaste } from '../../services/musicAnalyzerService';
-import {
-  Music,
-  Sparkles,
-  Disc3,
-  Flame,
-  User,
-  RotateCcw,
-  AlertCircle,
-  Activity,
-  BarChart3,
-  Wand2
-} from 'lucide-react';
+import { SectionHeading } from '../PortfolioDetails';
 
-const PRESET_TRACKS = [
-  ['Nujabes - Feather', 'Radiohead - Weird Fishes', 'Tame Impala - Let It Happen', 'Daft Punk - Digital Love', 'Mac Miller - Good News'],
-  ['Tyler, The Creator - EARFQUAKE', 'Frank Ocean - Nights', 'Kendrick Lamar - Alright', 'SZA - Snooze', 'Childish Gambino - Redbone'],
-  ['Deftones - Rosemary', 'Slowdive - Alison', 'Cocteau Twins - Cherry-coloured Funk', 'My Bloody Valentine - When You Sleep', 'Whirr - Flashbacks'],
-  ['Chopin - Nocturne Op.9 No.2', 'Debussy - Clair de Lune', 'Max Richter - On the Nature of Daylight', 'Ludovico Einaudi - Nuvole Bianche', 'Ravel - Pavane']
+const presets = [
+  { label: 'Lo-Fi / Indie', tracks: ['Nujabes - Feather', 'Radiohead - Weird Fishes', 'Tame Impala - Let It Happen', 'Daft Punk - Digital Love', 'Mac Miller - Good News'] },
+  { label: 'Neo-Soul / Rap', tracks: ['Tyler, The Creator - EARFQUAKE', 'Frank Ocean - Nights', 'Kendrick Lamar - Alright', 'SZA - Snooze', 'Childish Gambino - Redbone'] },
+  { label: 'Shoegaze', tracks: ['Deftones - Rosemary', 'Slowdive - Alison', 'Cocteau Twins - Cherry-coloured Funk', 'My Bloody Valentine - When You Sleep', 'Whirr - Flashbacks'] },
+  { label: 'Classical', tracks: ['Chopin - Nocturne Op.9 No.2', 'Debussy - Clair de Lune', 'Max Richter - On the Nature of Daylight', 'Ludovico Einaudi - Nuvole Bianche', 'Ravel - Pavane'] }
 ];
 
-const METER_COLORS = ['#b692d4', '#da91a3', '#f3cf73', '#97d2d9', '#c6ddaa'];
+const emptyTracks = ['', '', '', '', ''];
+const initialStatus = { loading: false, error: null };
+
+function AnalysisResult({ result }) {
+  return (
+    <div className="music-analysis">
+      <div className="archetype-banner">
+        <p className="eyebrow">AI-generated analysis</p>
+        <h4>{result.personalityType}</h4>
+      </div>
+      {result.traits?.length > 0 && (
+        <>
+          <h5>Dominant traits</h5>
+          <ul className="trait-list">
+            {result.traits.map((trait, index) => <li key={index}>{trait}</li>)}
+          </ul>
+        </>
+      )}
+      <h5>Sonic profile summary</h5>
+      <p>{result.summary}</p>
+      {Array.isArray(result.percentages) && result.percentages.length > 0 && (
+        <div className="percentages">
+          <h5>Vibe & personality spectrum</h5>
+          {result.percentages.map((item, index) => {
+            const value = Math.min(100, Math.max(0, Number(item.value) || 0));
+            return (
+              <div key={index} className="percentage-row">
+                <div><span>{item.label}</span><span>{value}%</span></div>
+                <div className="percentage-track" aria-hidden="true">
+                  <div className="percentage-fill" style={{ width: value + '%' }} />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function MusicTasteAnalyzerSection() {
   const [name, setName] = useState('');
-  const [songs, setSongs] = useState(['', '', '', '', '']);
-  const [status, setStatus] = useState({ loading: false, error: null });
+  const [songs, setSongs] = useState(emptyTracks);
+  const [status, setStatus] = useState(initialStatus);
   const [result, setResult] = useState(null);
+  const filledCount = songs.filter(song => song.trim()).length;
 
-  const handleSongChange = (idx, value) => {
-    const updated = [...songs];
-    updated[idx] = value;
-    setSongs(updated);
-  };
+  function handleSongChange(index, value) {
+    setSongs(songs.map((song, songIndex) => songIndex === index ? value : song));
+  }
 
-  const handlePreset = (idx) => {
-    const preset = PRESET_TRACKS[idx];
-    if (preset) {
-      setSongs([...preset]);
-      setResult(null);
-      setStatus({ loading: false, error: null });
-    }
-  };
-
-  const handleReset = () => {
-    setSongs(['', '', '', '', '']);
-    setName('');
+  function usePreset(tracks) {
+    setSongs(tracks);
     setResult(null);
-    setStatus({ loading: false, error: null });
-  };
+    setStatus(initialStatus);
+  }
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    const filled = songs.map(s => s.trim()).filter(Boolean);
+  function handleReset() {
+    setName('');
+    usePreset(emptyTracks);
+  }
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    const filled = songs.map(song => song.trim()).filter(Boolean);
 
     if (filled.length === 0) {
-      setStatus({ loading: false, error: 'Please enter at least one song title!' });
+      setStatus({ loading: false, error: 'Please enter at least one song title.' });
       return;
     }
 
@@ -63,223 +85,75 @@ export default function MusicTasteAnalyzerSection() {
     setResult(null);
 
     try {
-      const res = await analyzeMusicTaste({ songs: filled, name });
-      if (res.success && res.data) {
-        setResult(res.data);
-        setStatus({ loading: false, error: null });
+      const response = await analyzeMusicTaste({ songs: filled, name });
+      if (response.success && response.data) {
+        setResult(response.data);
+        setStatus(initialStatus);
       } else {
-        setStatus({
-          loading: false,
-          error: res.error || 'Failed to analyze tracks. Please try again.'
-        });
+        setStatus({ loading: false, error: response.error || 'Failed to analyze tracks. Please try again.' });
       }
-    } catch (err) {
-      setStatus({
-        loading: false,
-        error: 'An unexpected error occurred. Please try again.'
-      });
+    } catch {
+      setStatus({ loading: false, error: 'An unexpected error occurred. Please try again.' });
     }
-  };
-
-  const filledCount = songs.filter(s => s.trim().length > 0).length;
+  }
 
   return (
-    <div className="section-body music-analyzer-body">
-      <div className="section-intro-bar">
+    <section className="site-shell page-section music-section" id="disk-music" tabIndex={-1} aria-labelledby="music-heading">
+      <SectionHeading id="music-heading" label="Listening room" description="Add up to five favourite tracks for an AI take on your music taste. It might be brutally honest.">
+        Music Taste <em>Analyzer.</em>
+      </SectionHeading>
+
+      <div className="utility-grid music-grid">
         <div>
-          <h2 className="section-title">Music Taste Analyzer</h2>
-          <p className="section-desc">
-            Feed this floppy disk 5 of your favourite tracks! PS - You may or not may not get a brutally honest take on your music taste (warned you in advance)
-          </p>
-        </div>
-      </div>
-
-      <div className="music-analyzer-grid">
-        {/* Input Form Column */}
-        <div className="music-form-card">
-          <div className="music-card-header">
-            <h3 className="card-subtitle">
-              <Music size={16} /> INPUT AUDIO SECTORS (5 TRACKS)
-            </h3>
-            <span className="track-counter">{filledCount}/5 TRACKS</span>
+          <div className="preset-row" aria-label="Track presets" role="group">
+            {presets.map(({ label, tracks }) => (
+              <button type="button" key={label} onClick={() => usePreset(tracks)} disabled={status.loading}>{label}</button>
+            ))}
           </div>
 
-          {/* Quick Presets */}
-          <div className="preset-row">
-            <span className="preset-label"><Wand2 size={12} /> Presets:</span>
-            <button type="button" onClick={() => handlePreset(0)} className="preset-chip">Lo-Fi / Indie</button>
-            <button type="button" onClick={() => handlePreset(1)} className="preset-chip">Neo-Soul / Rap</button>
-            <button type="button" onClick={() => handlePreset(2)} className="preset-chip">Shoegaze</button>
-            <button type="button" onClick={() => handlePreset(3)} className="preset-chip">Classical</button>
-          </div>
+          <form onSubmit={handleSubmit} className="utility-form">
+            <label className="form-group">
+              <span>Your name or handle <span className="optional-label">(optional)</span></span>
+              <input type="text" name="listener" value={name} onChange={event => setName(event.target.value)} autoComplete="nickname" />
+            </label>
 
-          <form onSubmit={handleSubmit} className="music-form">
-            <div className="form-group">
-              <label htmlFor="user-name" className="form-label">
-                <User size={13} /> Your Name / Handle (Optional)
-              </label>
-              <input
-                id="user-name"
-                type="text"
-                value={name}
-                onChange={e => setName(e.target.value)}
-                placeholder="e.g. John Pork"
-                className="form-input"
-              />
-            </div>
-
-            <div className="songs-inputs-group">
-              <label className="form-label">
-                <Disc3 size={13} /> Favourite Tracks (Title & Artist) *
-              </label>
-
-              {songs.map((song, idx) => (
-                <div key={idx} className="song-input-row">
-                  <span className="song-index-badge">0{idx + 1}</span>
-                  <input
-                    type="text"
-                    value={song}
-                    onChange={e => handleSongChange(idx, e.target.value)}
-                    placeholder={`Track #${idx + 1} (e.g. Song Title - Artist)`}
-                    className="form-input song-input"
-                  />
-                </div>
+            <fieldset className="tracks-field">
+              <legend>Favourite tracks <span className="optional-label">(title and artist)</span></legend>
+              <p className="track-counter eyebrow">{filledCount}/5 tracks</p>
+              {songs.map((song, index) => (
+                <label className="track-input" key={index}>
+                  <span className="visually-hidden">Track </span><span className="eyebrow">0{index + 1}</span>
+                  <input type="text" value={song} onChange={event => handleSongChange(index, event.target.value)} placeholder="Song title – artist" />
+                </label>
               ))}
-            </div>
+            </fieldset>
 
-            {status.error && (
-              <div className="form-msg error">
-                <AlertCircle size={15} /> {status.error}
-              </div>
-            )}
-
+            {status.error && <p className="form-feedback error" role="alert">{status.error}</p>}
             <div className="music-form-actions">
-              <button
-                type="submit"
-                disabled={status.loading || filledCount === 0}
-                className="submit-analyze-btn"
-              >
-                <Sparkles size={16} />
-                <span>{status.loading ? 'DECODING ACOUSTIC DNA...' : 'ANALYZE MY TASTE'}</span>
+              <button className="primary-button" type="submit" disabled={status.loading || filledCount === 0}>
+                {status.loading ? 'Analyzing…' : 'Analyze my taste'}
               </button>
-
-              {(filledCount > 0 || result) && (
-                <button
-                  type="button"
-                  onClick={handleReset}
-                  disabled={status.loading}
-                  className="reset-btn"
-                  title="Reset tracks"
-                >
-                  <RotateCcw size={15} /> Reset
-                </button>
-              )}
+              {(filledCount > 0 || result) && <button type="button" className="text-button" onClick={handleReset} disabled={status.loading}>Reset</button>}
             </div>
           </form>
         </div>
 
-        {/* Output / Results Column */}
-        <div className="music-result-card">
-          <div className="result-card-header">
-            <h3 className="card-subtitle">
-              <Sparkles size={16} /> PERSONALITY ARCHETYPE
-            </h3>
-            <span className={`analysis-badge ${result ? 'decoded' : 'awaiting'}`}>
-              {result ? 'AI-GENERATED ANALYSIS' : 'AWAITING INPUT'}
-            </span>
-          </div>
-
-          {status.loading && (
-            <div className="music-loading-state">
-              <div className="retro-spinner">
-                <Disc3 size={40} className="spinning-disc" />
-              </div>
-              <p className="loading-text">Generating your unique sonic personality analysis...</p>
-              <span className="loading-subtext">AI is evaluating your specific track choices, artists, and listening habits</span>
-            </div>
-          )}
-
-          {!status.loading && !result && (
-            <div className="music-empty-state">
-              <div className="empty-turntable">
-                <div className="turntable-platter">
-                  <div className="turntable-spindle" />
-                </div>
-                <div className="turntable-tonearm" />
-              </div>
-              <h4 className="empty-title">Insert Disk to Begin</h4>
-              <p className="empty-desc">
-                Fill in your 5 favorite tracks on the left, or click a quick preset, then hit <strong>ANALYZE MY TASTE</strong>.
-              </p>
-            </div>
-          )}
-
-          {!status.loading && result && (
-            <div className="music-analysis-result">
-              {/* Archetype Banner */}
-              <div className="archetype-banner">
-                <span className="archetype-kicker">ACOUSTIC PERSONALITY TYPE</span>
-                <h3 className="archetype-title">{result.personalityType}</h3>
-              </div>
-
-              {/* 4 Personality Traits Chips */}
-              <div className="traits-section">
-                <span className="traits-label">
-                  <Flame size={13} /> DOMINANT TRAITS
-                </span>
-                <div className="traits-grid">
-                  {(result.traits || []).map((trait, i) => (
-                    <div key={i} className="trait-chip">
-                      <span className="trait-dot" />
-                      <span className="trait-name">{trait}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Sonic Personality Summary */}
-              <div className="summary-section">
-                <span className="summary-label">
-                  <Sparkles size={13} /> SONIC PROFILE SUMMARY
-                </span>
-                <p className="summary-text">{result.summary}</p>
-              </div>
-
-              {/* Vibe & Personality Percentage Breakdown */}
-              {Array.isArray(result.percentages) && result.percentages.length > 0 && (
-                <div className="percentages-section">
-                  <span className="percentages-label">
-                    <BarChart3 size={13} /> VIBE & PERSONALITY SPECTRUM
-                  </span>
-                  <div className="percentages-list">
-                    {result.percentages.map((item, idx) => {
-                      const color = METER_COLORS[idx % METER_COLORS.length];
-                      const val = Math.min(100, Math.max(0, Number(item.value) || 0));
-                      return (
-                        <div key={idx} className="percentage-row">
-                          <div className="percentage-meta">
-                            <span className="percentage-name">{item.label}</span>
-                            <span className="percentage-val" style={{ color }}>{val}%</span>
-                          </div>
-                          <div className="percentage-bar-track">
-                            <div
-                              className="percentage-bar-fill"
-                              style={{
-                                width: `${val}%`,
-                                backgroundColor: color
-                              }}
-                            />
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
+        <div className="analysis-panel">
+          <div className="utility-panel-header"><h3>Your music profile</h3></div>
+          <p className="visually-hidden" role="status">
+            {status.loading ? 'Analyzing your tracks.' : result ? 'Analysis ready. ' + result.personalityType : ''}
+          </p>
+          {result ? (
+            <AnalysisResult result={result} />
+          ) : (
+            <div className="music-empty">
+              <Disc3 className={status.loading ? 'disc-spinning' : undefined} size={76} strokeWidth={1.05} aria-hidden="true" />
+              <p>{status.loading ? 'Listening to your picks…' : 'Your analysis appears here.'}</p>
+              {!status.loading && <span>Enter at least one track or try a preset.</span>}
             </div>
           )}
         </div>
       </div>
-    </div>
+    </section>
   );
 }

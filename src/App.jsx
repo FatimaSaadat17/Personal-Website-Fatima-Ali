@@ -1,36 +1,117 @@
 import React, { useState } from 'react';
+import { Volume2, VolumeX } from 'lucide-react';
 import Navbar from './components/Navbar';
-import FloppyStack from './components/FloppyStack';
-import { HardDrive, Sparkles, Terminal } from 'lucide-react';
+import HeroTrinkets from './components/HeroTrinkets';
+import { BotanicalDrawing, SectionHeading } from './components/PortfolioDetails';
+import AboutSection from './components/Sections/AboutSection';
+import GreetingsSection from './components/Sections/GreetingsSection';
+import MusicTasteAnalyzerSection from './components/Sections/MusicTasteAnalyzerSection';
+import ProjectsSection from './components/Sections/ProjectsSection';
+import SkillsSection from './components/Sections/SkillsSection';
+import { portfolioData } from './data/portfolioData';
+import { playDiskInsertSound, playHoverTick } from './utils/soundEffects';
 import './App.css';
 
-export default function App() {
-  const [activeTab, setActiveTab] = useState('about');
+const { profile } = portfolioData;
+const availability = profile.stats.find(({ label }) => label === 'Status')?.value;
 
-  const handleSelectTab = (tabId) => {
-    setActiveTab(tabId);
-    // Smooth scroll to floppy stack
-    const el = document.getElementById(`disk-${tabId}`);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  };
+function Hero({ onNavigate }) {
+  const [firstName, ...lastName] = profile.name.split(' ');
 
   return (
-    <div className="portfolio-app">
-      {/* Top Sticky Navigation */}
-      <Navbar activeTab={activeTab} onSelectTab={handleSelectTab} />
-
-      {/* Main Floppy Disk Accordion Stack */}
-      <FloppyStack activeTab={activeTab} onSelectTab={handleSelectTab} />
-
-      {/* Footer */}
-      <footer className="portfolio-footer">
-        <div className="footer-bmo-badge">
-          <Terminal size={13} />
-          <span>3.5" DISK FORMAT • FATIMA SAADAT ALI</span>
+    <section className="hero" aria-labelledby="hero-heading">
+      <div className="hero-copy">
+        <p className="eyebrow hero-eyebrow">{profile.title}</p>
+        <h1 id="hero-heading">Hi, I’m <em>{firstName}</em><br />{lastName.join(' ')}<span className="hero-period">.</span></h1>
+        <p className="hero-intro">{profile.tagline}</p>
+        <div className="hero-actions">
+          <a className="primary-button" href="#disk-projects" onClick={onNavigate}>Explore my work</a>
         </div>
-        <p>© {new Date().getFullYear()} Fatima Saadat Ali • University of Birmingham Dubai</p>
+        {availability && <p className="availability"><span />{availability}</p>}
+      </div>
+
+      <HeroTrinkets portraitAlt={profile.name + ' taking a mirror selfie'} />
+    </section>
+  );
+}
+
+function Contact() {
+  const emailAddresses = profile.socialLinks.email.split('|').map(email => email.trim());
+
+  return (
+    <section className="contact-section" id="contact" tabIndex={-1} aria-labelledby="contact-heading">
+      <div className="site-shell contact-inner">
+        <div>
+          <SectionHeading id="contact-heading" label="Contact" description="For research, collaborations, or just a hello.">
+            Let’s have a <em>matcha.</em>
+          </SectionHeading>
+          <BotanicalDrawing className="contact-botanical" />
+        </div>
+
+        <address className="contact-links">
+          <div className="contact-row">
+            <span className="eyebrow">Email</span>
+            <div className="contact-emails">
+              {emailAddresses.map(email => <a key={email} href={'mailto:' + email}>{email}</a>)}
+            </div>
+          </div>
+          <div className="contact-row">
+            <span className="eyebrow">Elsewhere</span>
+            <div className="contact-socials">
+              <a href={profile.socialLinks.github} target="_blank" rel="noreferrer">GitHub</a>
+              <a href="https://www.linkedin.com/in/fatima-ali-029916390" target="_blank" rel="noreferrer">LinkedIn</a>
+              <a href="https://canva.link/cnz6ekky5i8u8mn" target="_blank" rel="noreferrer">Résumé</a>
+            </div>
+          </div>
+        </address>
+      </div>
+    </section>
+  );
+}
+
+export default function App() {
+  const [soundEnabled, setSoundEnabled] = useState(false);
+
+  function toggleSound() {
+    if (!soundEnabled) playDiskInsertSound();
+    setSoundEnabled(!soundEnabled);
+  }
+
+  const onNavigate = soundEnabled ? playDiskInsertSound : () => {};
+
+  return (
+    <div id="top" tabIndex={-1}>
+      <a className="skip-link" href="#main-content">Skip to content</a>
+      <Navbar name={profile.name} onNavigate={onNavigate} onHover={soundEnabled ? playHoverTick : undefined} />
+      <main id="main-content" tabIndex={-1}>
+        <Hero onNavigate={onNavigate} />
+        <div className="hero-index">
+          <div className="site-shell hero-index-inner">
+            <span>{profile.university}</span>
+            <span>{profile.location}</span>
+            <span>{profile.year}</span>
+          </div>
+        </div>
+
+        <ProjectsSection />
+        <AboutSection />
+        <SkillsSection />
+        <GreetingsSection />
+        <MusicTasteAnalyzerSection />
+        <Contact />
+      </main>
+
+      <footer className="site-footer">
+        <div className="site-shell footer-inner">
+          <p>© {new Date().getFullYear()} {profile.name} <span>·</span> {profile.university}</p>
+          <div className="footer-actions">
+            <button type="button" className="sound-toggle" aria-pressed={soundEnabled} onClick={toggleSound}>
+              {soundEnabled ? <Volume2 size={16} aria-hidden="true" /> : <VolumeX size={16} aria-hidden="true" />}
+              Site sounds
+            </button>
+            <a href="#top" onClick={onNavigate}>Back to top</a>
+          </div>
+        </div>
       </footer>
     </div>
   );

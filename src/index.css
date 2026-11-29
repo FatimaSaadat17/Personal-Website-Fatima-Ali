@@ -1,52 +1,125 @@
 :root {
-  --canvas-bg: #ffe2e2;
-  --text-dark: #222222;
-  --text-muted: #555555;
-  --text-dim: #777777;
-  --font-mono: 'Space Mono', 'DM Mono', 'Courier New', monospace;
-  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  --font-pixel: 'VT323', monospace;
-  
-  --disk-pink: #da91a3;
-  --disk-yellow: #f3cf73;
-  --disk-blue: #aad9dd;
-  --disk-green: #c6ddaa;
+  --rice: #f8f5e7;
+  --paper: #fffdf3;
+  --linen: #eee9d5;
+  --matcha: #b6cd85;
+  --matcha-wash: #e4ebcf;
+  --tea: #3e7944;
+  --tea-deep: #284b32;
+  --sakura: #efaaa3;
+  --sakura-wash: #f3e0d8;
+  --tangerine: #f45b32;
+  --ink: #303c2b;
+  --muted: #525b46;
+  --rule: #b9b8a2;
+  --control-rule: #767d66;
+  --focus: #a13b24;
+  --rice-grain: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23525b46' opacity='.12' filter='url(%23g)' d='M0 0h160v160H0z'/%3E%3C/svg%3E");
+  --display: 'Fraunces', Georgia, serif;
+  --body: 'DM Sans', Arial, sans-serif;
+  --mono: 'DM Mono', 'Courier New', monospace;
+  --page-width: 75rem;
+  --gutter: clamp(1.25rem, 5vw, 5rem);
+  --header-height: 5rem;
+  --section-space: clamp(3.75rem, 7vw, 7rem);
+
+  font-family: var(--body);
+  color: var(--ink);
+  background: var(--rice);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
 }
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
-  margin: 0;
-  padding: 0;
 }
 
-html, body {
-  min-height: 100vh;
-  background-color: var(--canvas-bg);
-  color: var(--text-dark);
-  font-family: var(--font-sans);
-  line-height: 1.6;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-height) + 1rem);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
-/* Subtle retro dotted background */
 body {
-  background-image: radial-gradient(rgba(0, 0, 0, 0.05) 1px, transparent 0);
-  background-size: 24px 24px;
+  margin: 0;
+  min-width: 0;
+  background-image: var(--rice-grain);
+  background-size: 12rem 12rem;
+  line-height: 1.6;
 }
 
-button {
-  font-family: inherit;
-  cursor: pointer;
-  border: none;
-  background: none;
+h1, h2, h3, h4, h5, p, figure, dl, dd, fieldset {
+  margin: 0;
 }
 
-input, textarea {
-  font-family: inherit;
+h1, h2, h3, h4 {
+  font-family: var(--display);
+  color: var(--tea-deep);
+  line-height: 1.05;
+  font-weight: 600;
+}
+
+h1 em, h2 em {
+  font-weight: 450;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
 }
 
 a {
-  text-decoration: none;
   color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .24em;
+}
+
+button, input, textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+}
+
+::selection {
+  background: var(--matcha);
+  color: var(--tea-deep);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 56rem) {
+  :root { --header-height: 4.3rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
 }

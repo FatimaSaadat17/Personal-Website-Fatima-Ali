@@ -1,49 +1,46 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { sendGreeting, fetchGreetings, checkBackendHealth } from '../../services/greetingService';
-import { Send, CheckCircle, Clock, Server, Sparkles, MessageSquare, AlertCircle } from 'lucide-react';
+import { sendGreeting, fetchGreetings } from '../../services/greetingService';
+import { SectionHeading, TeaDrawing } from '../PortfolioDetails';
+
+const stamps = [
+  ['💌', 'Love letter'], ['⭐', 'Star'], ['🎸', 'Guitar'], ['🥞', 'Pancakes'],
+  ['🤖', 'Robot'], ['💻', 'Laptop'], ['🌸', 'Blossom'], ['✨', 'Sparkles']
+];
+const initialForm = { name: '', email: '', message: '', stamp: stamps[0][0] };
 
 export default function GreetingsSection() {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    message: '',
-    stamp: '💌'
-  });
-
+  const [formData, setFormData] = useState(initialForm);
   const [status, setStatus] = useState({ loading: false, success: false, error: null });
   const [greetingsList, setGreetingsList] = useState([]);
-  const [backendInfo, setBackendInfo] = useState({ checking: true, online: false });
+  const [source, setSource] = useState(null);
   const streamRef = useRef(null);
 
-  const stamps = ['💌', '⭐', '🎸', '🥞', '🤖', '💻', '🌸', '✨'];
+  async function loadData() {
+    const result = await fetchGreetings();
+    setGreetingsList(result.greetings);
+    setSource(result.source);
+  }
 
   useEffect(() => {
     loadData();
-    verifyBackend();
   }, []);
 
-  // Auto-scroll to bottom when greetings list changes (new entry added)
   useEffect(() => {
     if (streamRef.current) {
       streamRef.current.scrollTop = streamRef.current.scrollHeight;
     }
   }, [greetingsList]);
 
-  async function verifyBackend() {
-    setBackendInfo(prev => ({ ...prev, checking: true }));
-    const health = await checkBackendHealth();
-    setBackendInfo({ checking: false, online: health.online });
+  function handleChange(event) {
+    const { name, value } = event.target;
+    setFormData(form => ({ ...form, [name]: value }));
   }
 
-  async function loadData() {
-    const res = await fetchGreetings();
-    setGreetingsList(res.greetings);
-  }
+  async function handleSubmit(event) {
+    event.preventDefault();
 
-  async function handleSubmit(e) {
-    e.preventDefault();
     if (!formData.name.trim() || !formData.message.trim()) {
-      setStatus({ loading: false, success: false, error: 'Please enter your name and message!' });
+      setStatus({ loading: false, success: false, error: 'Please enter your name and message.' });
       return;
     }
 
@@ -53,133 +50,89 @@ export default function GreetingsSection() {
       const result = await sendGreeting(formData);
       if (result.success) {
         setStatus({ loading: false, success: true, error: null });
-        setFormData({ name: '', email: '', message: '', stamp: '💌' });
-        // Reload list
+        setFormData(initialForm);
         loadData();
-        setTimeout(() => {
-          setStatus(prev => ({ ...prev, success: false }));
-        }, 4000);
       } else {
-        setStatus({ loading: false, success: false, error: 'Failed to write greeting.' });
+        setStatus({ loading: false, success: false, error: 'Couldn’t save your greeting.' });
       }
-    } catch (err) {
-      setStatus({ loading: false, success: false, error: 'Error sending message.' });
+    } catch {
+      setStatus({ loading: false, success: false, error: 'Couldn’t send your message.' });
     }
   }
 
   return (
-    <div className="section-body greetings-body">
-      <div className="section-intro-bar">
-        <div>
-          <h2 className="section-title">Send a Greeting!</h2>
-          <p className="section-desc">Drop a friendly note, collaboration request, or feedback into this floppy disk sector.</p>
+    <section className="guestbook-section" id="disk-greetings" tabIndex={-1} aria-labelledby="guestbook-heading">
+      <div className="site-shell utility-inner">
+        <div className="utility-heading">
+          <SectionHeading id="guestbook-heading" label="Guestbook" description="Leave a friendly note, a collaboration request, or a little feedback.">
+            Leave a <em>note.</em>
+          </SectionHeading>
+          <TeaDrawing className="guestbook-drawing" />
         </div>
-      </div>
 
-      <div className="greetings-layout-grid">
-        {/* Form Column */}
-        <div className="greeting-form-card">
-          <h3 className="card-subtitle"><MessageSquare size={16} /> COMPOSE GREETING</h3>
+        <div className="utility-grid">
+          <form onSubmit={handleSubmit} className="utility-form">
+            <div className="form-pair">
+              <label className="form-group">
+                <span>Your name or handle</span>
+                <input type="text" name="name" value={formData.name} onChange={handleChange} autoComplete="nickname" required />
+              </label>
 
-          <form onSubmit={handleSubmit} className="greeting-form">
-            <div className="form-group">
-              <label htmlFor="name" className="form-label">Your Name / Handle *</label>
-              <input
-                id="name"
-                type="text"
-                value={formData.name}
-                onChange={e => setFormData({ ...formData, name: e.target.value })}
-                placeholder="e.g. John Pork (yes that guy)"
-                required
-                className="form-input"
-              />
+              <label className="form-group">
+                <span>Email <span className="optional-label">(optional)</span></span>
+                <input type="email" name="email" value={formData.email} onChange={handleChange} autoComplete="email" />
+              </label>
             </div>
 
-            <div className="form-group">
-              <label htmlFor="email" className="form-label">Email Address (Optional)</label>
-              <input
-                id="email"
-                type="email"
-                value={formData.email}
-                onChange={e => setFormData({ ...formData, email: e.target.value })}
-                placeholder="e.g. john_pork@outlook.com"
-                className="form-input"
-              />
-            </div>
-
-            <div className="form-group">
-              <label className="form-label">Pick a Stamp</label>
+            <fieldset className="stamp-field">
+              <legend>Pick a stamp</legend>
               <div className="stamps-row">
-                {stamps.map(s => (
+                {stamps.map(([stamp, label]) => (
                   <button
                     type="button"
-                    key={s}
-                    onClick={() => setFormData({ ...formData, stamp: s })}
-                    className={`stamp-btn ${formData.stamp === s ? 'selected' : ''}`}
+                    key={stamp}
+                    aria-label={label}
+                    aria-pressed={formData.stamp === stamp}
+                    onClick={() => setFormData({ ...formData, stamp })}
                   >
-                    {s}
+                    <span aria-hidden="true">{stamp}</span>
                   </button>
                 ))}
               </div>
-            </div>
+            </fieldset>
 
-            <div className="form-group">
-              <label htmlFor="message" className="form-label">Message *</label>
-              <textarea
-                id="message"
-                rows={4}
-                value={formData.message}
-                onChange={e => setFormData({ ...formData, message: e.target.value })}
-                placeholder="Write your greeting here..."
-                required
-                className="form-textarea"
-              />
-            </div>
+            <label className="form-group">
+              <span>Message</span>
+              <textarea name="message" rows={4} value={formData.message} onChange={handleChange} required />
+            </label>
 
-            {status.error && (
-              <div className="form-msg error">
-                <AlertCircle size={15} /> {status.error}
-              </div>
-            )}
-
-            {status.success && (
-              <div className="form-msg success">
-                <CheckCircle size={15} /> Greeting saved to disk sector successfully!
-              </div>
-            )}
-
-            <button type="submit" disabled={status.loading} className="submit-greeting-btn">
-              <Send size={15} />
-              <span>{status.loading ? 'WRITING TO SECTOR...' : 'WRITE TO FLOPPY DISK'}</span>
+            {status.error && <p className="form-feedback error" role="alert">{status.error}</p>}
+            <p className="form-feedback" role="status">{status.success && 'Your greeting was saved.'}</p>
+            <button className="primary-button" type="submit" disabled={status.loading}>
+              {status.loading ? 'Saving your note…' : 'Sign the guestbook'}
             </button>
           </form>
-        </div>
 
-        {/* Guestbook List Column */}
-        <div className="greetings-feed-card">
-          <div className="feed-header">
-            <h3 className="card-subtitle"><Sparkles size={16} /> GUESTBOOK ARCHIVE</h3>
-            <span className="feed-count">{greetingsList.length} Entries</span>
-          </div>
-
-          <div className="greetings-stream" ref={streamRef}>
-            {greetingsList.map((g, idx) => (
-              <div key={g.id || idx} className="greeting-entry-card">
-                <div className="greeting-top">
-                  <div className="greeting-author-wrap">
-                    <span className="greeting-stamp">{g.stamp || '💌'}</span>
-                    <strong className="greeting-author">{g.name}</strong>
-                  </div>
-                  <span className="greeting-time">
-                    <Clock size={11} /> {new Date(g.timestamp).toLocaleDateString()}
-                  </span>
-                </div>
-                <p className="greeting-msg">{g.message}</p>
-              </div>
-            ))}
+          <div className="greetings-feed">
+            <div className="utility-panel-header">
+              <h3 id="visitor-notes">Visitor notes</h3>
+              <p className="eyebrow">{source ? greetingsList.length + (greetingsList.length === 1 ? ' entry' : ' entries') : 'Loading…'}</p>
+            </div>
+            {source === 'local' && <p className="feed-note">Showing the guestbook saved on this device.</p>}
+            <div className="greetings-stream" ref={streamRef} tabIndex={0} role="region" aria-labelledby="visitor-notes">
+              {greetingsList.map((greeting, index) => (
+                <article key={greeting.id || index} className="greeting-entry">
+                  <header>
+                    <strong><span aria-hidden="true">{greeting.stamp || stamps[0][0]}</span> {greeting.name}</strong>
+                    <time dateTime={greeting.timestamp}>{new Date(greeting.timestamp).toLocaleDateString()}</time>
+                  </header>
+                  <p>{greeting.message}</p>
+                </article>
+              ))}
+            </div>
           </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 }
