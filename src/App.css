@@ -516,25 +516,25 @@
 }
 
 .hero-trinket-drinks {
-  --trinket-width: clamp(3.5rem, 7.35vw, 6.35rem);
+  --trinket-width: clamp(3.5rem, 6.6vw, 6rem);
   --trinket-tilt: -8deg;
   --trinket-drift-x: 7px;
   --trinket-drift-y: -4px;
   --trinket-tempo: 4.25s;
   --trinket-phase: -1.3s;
-  bottom: 1.6%;
-  left: 42%;
+  right: 32%;
+  bottom: 10.75%;
 }
 
 .hero-trinket-folding-fan {
-  --trinket-width: clamp(4.85rem, 9.35vw, 8.45rem);
-  --trinket-tilt: -12deg;
+  --trinket-width: clamp(4.85rem, 8.55vw, 7.65rem);
+  --trinket-tilt: -8deg;
   --trinket-drift-x: -3px;
   --trinket-drift-y: 8px;
   --trinket-tempo: 4.6s;
   --trinket-phase: -3.3s;
-  top: 3.1%;
-  left: 26.8%;
+  top: 1.5%;
+  left: 25.6%;
 }
 
 .hero-trinket-cake {
@@ -1540,7 +1540,7 @@ body:has(.profile-dialog[open]) .hero-trinket-art {
   }
 }
 
-@media (min-width: 43.01rem) and (max-width: 68rem) {
+@media (min-width: 43.01rem) and (max-width: 87rem) {
   .hero-trinket-lotus-fan {
     --trinket-width: clamp(2.75rem, 5.3vw, 3.65rem);
     top: 4.5%;
@@ -1561,13 +1561,13 @@ body:has(.profile-dialog[open]) .hero-trinket-art {
 
   .hero-trinket-drinks {
     --trinket-width: clamp(3.1rem, 7.15vw, 4.8rem);
-    left: 42.5%;
-    bottom: 1%;
+    right: 32%;
+    bottom: 4.25%;
   }
 
   .hero-trinket-folding-fan {
     --trinket-width: clamp(4.7rem, 9.4vw, 6.25rem);
-    top: 5%;
+    top: 2%;
     left: 34.5%;
   }
 
@@ -1584,6 +1584,12 @@ body:has(.profile-dialog[open]) .hero-trinket-art {
   }
 
   .hero-trinket-matcha { right: 9%; }
+}
+
+@media (min-width: 59.01rem) and (max-width: 87rem) {
+  .hero {
+    min-height: clamp(38.5rem, 51vw, 41rem);
+  }
 }
 
 @media (max-width: 43rem) {
@@ -1719,10 +1725,12 @@ body:has(.profile-dialog[open]) .hero-trinket-art {
   }
 
   .hero-trinket-drinks {
-    --trinket-width: clamp(3rem, 15vw, 5.2rem);
-    --trinket-drift-x: 3px;
-    bottom: 1.05rem;
-    left: 29%;
+    --trinket-width: clamp(2.85rem, 12.2vw, 4.3rem);
+    --trinket-drift-x: 1px;
+    --trinket-drift-y: 3px;
+    top: 5.55rem;
+    right: 24%;
+    bottom: auto;
   }
 
   .hero-trinket-camera {
