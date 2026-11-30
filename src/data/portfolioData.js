@@ -125,7 +125,7 @@ export const portfolioData = {
       description: "Used a YOLO26 model to detect cells in microscopy images on the https://huggingface.co/datasets/mario-dg/scc_real dataset",
       tags: ["Python", "Data Preprocessing", "Computer Vision", "Ultralytics YOLO", "Pandas", "Matplotlib"],
       links: {
-        code: "#"
+        code: "https://github.com/FatimaSaadat17/Cell-Detection-Microscopy-Object-Detection-Model.git"
       },
       color: "#D98296"
     },
